@@ -1,0 +1,14 @@
+{
+  "name": "GestPro - Consolidation",
+  "short_name": "Consolidation",
+  "description": "Regroupe les chiffres de plusieurs boutiques GestPro, en lecture seule.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GestPro - Consolidation des boutiques</title>
+<meta name="description" content="Tableau de bord qui regroupe les chiffres de plusieurs boutiques GestPro, en lecture seule.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="icone.svg">
+<link rel="apple-touch-icon" href="icone.svg">
+<style>
+  :root { --bleu:#1D4ED8; --fonce:#1e3a8a; --gris:#64748b; --bg:#f1f5f9; --vert:#15803d; --rouge:#b91c1c; --orange:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:#0f172a; background:var(--bg); -webkit-text-size-adjust:100%; }
+  header { background:linear-gradient(135deg,var(--bleu),var(--fonce)); color:#fff; padding:18px 16px calc(18px + env(safe-area-inset-bottom,0)); }
+  .bar { max-width:1000px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .logo { width:44px;height:44px;border-radius:11px;background:#fff;color:var(--bleu);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex:0 0 auto; }
+  h1 { margin:0;font-size:19px;line-height:1.2; } header p { margin:2px 0 0;font-size:13px;opacity:.9; }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .tabs { display:inline-flex; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:3px; }
+  .tabs button { border:0; background:none; padding:8px 14px; border-radius:8px; font-size:14px; cursor:pointer; color:var(--gris); }
+  .tabs button.actif { background:var(--bleu); color:#fff; font-weight:600; }
+  .btn { border:0; border-radius:10px; padding:10px 14px; font-size:14px; cursor:pointer; font-weight:600; }
+  .btn-google { background:var(--bleu); color:#fff; }
+  .btn-demo { background:#fff; color:var(--bleu); border:1px solid #cbd5e1; }
+  .btn-refresh { background:#fff; color:#0f172a; border:1px solid #cbd5e1; margin-left:auto; }
+  .statut { font-size:13px; padding:8px 12px; border-radius:9px; margin-bottom:14px; background:#fff; border:1px solid #e2e8f0; color:var(--gris); }
+  .statut.load { background:#eff6ff; color:var(--bleu); } .statut.ok { background:#f0fdf4; color:var(--vert); }
+  .statut.err { background:#fef2f2; color:var(--rouge); } .statut.demo { background:#fffbeb; color:var(--orange); }
+  .card { background:#fff; border:1px solid #e5e9f0; border-radius:14px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 4px rgba(15,23,42,.04); }
+  .card.total { background:linear-gradient(135deg,#1e3a8a,#1D4ED8); color:#fff; border:0; }
+  .card-h { margin-bottom:12px; } .nom { font-size:17px; font-weight:700; } .sub { font-size:12.5px; color:var(--gris); margin-top:2px; }
+  .card.total .nom { font-size:15px; letter-spacing:.5px; opacity:.9; } .card.total small { opacity:.85; }
+  .boutiques { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; }
+  .metric { display:flex; flex-direction:column; gap:1px; } .metric .lib { font-size:12px; color:var(--gris); }
+  .card.total .metric .lib { color:#dbeafe; }
+  .metric .val { font-size:16px; font-weight:700; } .metric .val small { font-size:11px; font-weight:600; color:var(--gris); }
+  .card.total .metric .val { font-size:19px; }
+  .metric.big .val { font-size:20px; } .card.total .metric.big .val { font-size:24px; }
+  .metric.green .val { color:var(--vert); } .metric.red .val { color:var(--rouge); } .metric.orange .val { color:var(--orange); }
+  .card.total .metric .val, .card.total .metric.green .val, .card.total .metric.red .val, .card.total .metric.orange .val { color:#fff; }
+  .top { margin-top:14px; border-top:1px solid #eef2f7; padding-top:10px; }
+  .top-t { font-size:12px; color:var(--gris); margin-bottom:6px; } .top-l { display:flex; justify-content:space-between; font-size:13.5px; padding:3px 0; }
+  .vide { text-align:center; color:var(--gris); padding:40px 10px; }
+  footer { max-width:1000px; margin:0 auto; padding:10px 16px 30px; color:var(--gris); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">G</div>
+    <div>
+      <h1>GestPro · Consolidation</h1>
+      <p>Toutes vos boutiques d'un coup d'œil · lecture seule</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="tabs">
+      <button id="p-mois">Ce mois-ci</button>
+      <button id="p-annee">Cette année</button>
+      <button id="p-tout">Tout</button>
+    </div>
+    <button class="btn btn-google" id="btn-google">Connexion Google</button>
+    <button class="btn btn-demo" id="btn-demo">Démonstration</button>
+    <button class="btn btn-refresh" id="btn-refresh">Actualiser</button>
+  </div>
+  <div class="statut" id="statut">Cliquez sur « Connexion Google » pour voir vos boutiques, ou « Démonstration » pour un aperçu avec des données fictives.</div>
+  <div id="contenu"></div>
+</main>
+
+<footer>
+  GestPro · Les chiffres sont calculés à partir des sauvegardes. Ce tableau de bord ne modifie jamais les boutiques.
+</footer>
+
+<script src="vendor/sql-wasm.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
