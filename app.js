@@ -34,7 +34,7 @@ async function lireBoutique(arrayBuffer, nomFichier) {
 }
 
 function rendreTotaux(boutiques) {
-  const t = { ca: 0, benefice: 0, recette: 0, depenses: 0, benefice_net: 0, credits: 0, stock: 0, factures: 0 }
+  const t = { ca: 0, benefice: 0, recette: 0, depenses: 0, benefice_net: 0, credits: 0, credits_fournisseurs: 0, stock: 0, tresorerie: 0, situation_nette: 0, factures: 0 }
   for (const b of boutiques) for (const k of Object.keys(t)) t[k] += b[k] || 0
   const devise = boutiques[0]?.devise || 'FCFA'
   return { ...t, devise }
@@ -51,13 +51,21 @@ function carte(b, estTotal) {
       <div class="nom">${estTotal ? 'TOTAL ' + b.nbBoutiques + ' boutiques' : escapeHtml(b.nom)}</div>
       ${estTotal ? '' : `<div class="sub">${b.factures} factures${b.date_sauvegarde ? ' · sauvegarde du ' + b.date_sauvegarde.slice(0, 10).split('-').reverse().join('/') : ''}</div>`}
     </div>
+    <div class="bloc-t">Sur la période</div>
     <div class="grid2">
       ${ligne('Chiffre d\'affaires', b.ca, 'big')}
       ${ligne('Bénéfice brut', b.benefice, 'big green')}
       ${ligne('Argent encaissé', b.recette)}
       ${ligne('Dépenses', b.depenses, 'red')}
-      ${ligne('Crédits clients en cours', b.credits, 'orange')}
+      ${ligne('Bénéfice net', b.benefice_net, 'green')}
+    </div>
+    <div class="bloc-t">État actuel</div>
+    <div class="grid2">
+      ${ligne('Trésorerie disponible', b.tresorerie)}
       ${ligne('Valeur du stock', b.stock)}
+      ${ligne('Crédits clients (on vous doit)', b.credits, 'orange')}
+      ${ligne('Crédits fournisseurs (vous devez)', b.credits_fournisseurs, 'red')}
+      ${ligne('Situation nette', b.situation_nette, 'big green')}
     </div>
     ${estTotal ? '' : top}
   </div>`

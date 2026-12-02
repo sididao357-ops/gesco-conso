@@ -70,8 +70,12 @@ export function computeShop(db, du, au) {
   )
   const recette = q1(db, `SELECT COALESCE(SUM(montant),0) AS r FROM paiements WHERE annule=0 AND date BETWEEN '${d}' AND '${a}'`).r
   const depenses = q1(db, `SELECT COALESCE(-SUM(montant),0) AS x FROM mouvements_tresorerie WHERE annule=0 AND type='decaissement' AND date BETWEEN '${d}' AND '${a}'`).x
-  const credits = q1(db, "SELECT COALESCE(SUM(reste),0) AS s FROM dettes WHERE sens='client' AND annule=0").s
-  const stock = q1(db, 'SELECT COALESCE(SUM(s.quantite * p.prix_achat),0) AS s FROM produits p JOIN stock s ON s.produit_id=p.id WHERE p.actif=1').s
+  // Valeurs "état actuel" (indépendantes de la période) — protégées pour les anciennes sauvegardes
+  const safe = (sql) => { try { return q1(db, sql).s } catch { return 0 } }
+  const credits = safe("SELECT COALESCE(SUM(reste),0) AS s FROM dettes WHERE sens='client' AND annule=0")
+  const credits_fournisseurs = safe("SELECT COALESCE(SUM(reste),0) AS s FROM dettes WHERE sens='fournisseur' AND annule=0")
+  const stock = safe('SELECT COALESCE(SUM(s.quantite * p.prix_achat),0) AS s FROM produits p JOIN stock s ON s.produit_id=p.id WHERE p.actif=1')
+  const tresorerie = safe("SELECT COALESCE(SUM(c.solde_initial + COALESCE((SELECT SUM(m.montant) FROM mouvements_tresorerie m WHERE m.compte_id=c.id AND m.annule=0),0)),0) AS s FROM comptes c WHERE c.actif=1")
   const top = qAll(
     db,
     `SELECT COALESCE(p.nom, l.designation) AS nom,
@@ -82,6 +86,10 @@ export function computeShop(db, du, au) {
      GROUP BY COALESCE(CAST(l.produit_id AS TEXT), l.designation) HAVING montant!=0 ORDER BY montant DESC LIMIT 8`
   )
   const n = (v) => Math.round(Number(v) || 0)
+  const tresor = n(tresorerie)
+  const stk = n(stock)
+  const cred = n(credits)
+  const credF = n(credits_fournisseurs)
   return {
     nom: ent.nom || 'Boutique',
     devise: ent.devise || 'FCFA',
@@ -91,8 +99,12 @@ export function computeShop(db, du, au) {
     recette: n(recette),
     depenses: n(depenses),
     benefice_net: n(cb.benefice) - n(depenses),
-    credits: n(credits),
-    stock: n(stock),
+    credits: cred,
+    credits_fournisseurs: credF,
+    stock: stk,
+    tresorerie: tresor,
+    // Situation nette : ce que vaut la boutique (argent + stock + ce qu'on vous doit - ce que vous devez)
+    situation_nette: tresor + stk + cred - credF,
     top: top.map((t) => ({ nom: t.nom, montant: n(t.montant) }))
   }
 }
